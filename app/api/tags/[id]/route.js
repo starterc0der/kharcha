@@ -13,7 +13,7 @@ export const PUT = route(async (req, { userId, params }) => {
   if (name === tag.name) return json(tagView(tag))
   if (await Tags.exists({ userId, name })) throw new HttpError(409, `You already have ${name}`)
   const g = groupOf(name)
-  const mate = await Tags.findOne({ userId, _id: { $ne: tag._id }, name: { $in: [g, new RegExp(`^${g}-`)] } })
+  const mate = (await Tags.find({ userId, _id: { $ne: tag._id } }).lean()).find(t => groupOf(t.name) === g)
   tag.name = name
   if (mate) tag.color = mate.color
   await tag.save()

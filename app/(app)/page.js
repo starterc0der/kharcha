@@ -105,7 +105,7 @@ export default function Home() {
         <h2 className="h2">Top tags</h2>
         <div className="col divide">
           {s.tags.slice(0, 3).map(t => (
-            <Link key={t.id} href={`/g/${t.name}`} className="between" style={{ minHeight: 52 }}>
+            <Link key={t.id} href={`/g/${t.name}?tag`} className="between" style={{ minHeight: 52 }}>
               <Chip name={t.name} color={t.color} />
               <div style={{ textAlign: 'right', flex: 'none' }}><span className="num" style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{inr0(t.total)}</span><span className="tiny num">{inr0(t.perDay)}/day</span></div>
             </Link>

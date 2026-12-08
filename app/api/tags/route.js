@@ -22,7 +22,8 @@ export const POST = route(async (req, { userId }) => {
   const color = COLORS[b.color] ? b.color : 'amber'
   if (await Tags.exists({ userId, name })) throw new HttpError(409, `You already have ${name}`)
   const g = groupOf(name)
-  await Tags.updateMany({ userId, name: { $in: [g, new RegExp(`^${g}-`)] } }, { color })
+  const mates = (await Tags.find({ userId }).select('name').lean()).filter(t => groupOf(t.name) === g)
+  await Tags.updateMany({ _id: { $in: mates.map(t => t._id) } }, { color })
   const t = await Tags.create({ userId, name, color })
   return json(tagView(t), 201)
 })

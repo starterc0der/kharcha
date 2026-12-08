@@ -25,14 +25,14 @@ function Tags() {
   return (
     <div className="page">
       <header className="head">
-        <div><h1 className="h1">Tags</h1><p className="tiny" style={{ margin: 0 }}>Prefix sets group · totals for this month</p></div>
+        <div><h1 className="h1">Tags</h1><p className="tiny" style={{ margin: 0 }}>Part before the last dash is the group · this month</p></div>
         <button type="button" className="btn sm" onClick={() => setOpen(true)}><Icon name="plus" />New tag</button>
       </header>
       {(tags.error || ex.error) && <p role="alert" className="error">{tags.error || ex.error}</p>}
       {!tags.data && !tags.error && <><div className="sk" style={{ height: 180 }} /><div className="sk" style={{ height: 130 }} /></>}
       {tags.data && !list.length && <section className="card" style={{ alignItems: 'center', textAlign: 'center', padding: 24 }}>
         <h2 className="h2">No tags yet</h2>
-        <p className="muted" style={{ margin: 0, fontSize: 14 }}>Name tags as group-name, like food-office or travel-bike. Tags with the same first word are grouped together.</p>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>Name tags as group-tag, like travel-bike or office-travel-uber. Everything before the last dash is the group, so tags that share it are grouped together.</p>
         <button type="button" className="btn" onClick={() => setOpen(true)}>Make your first tag</button>
       </section>}
       {sorted.map(g => (
@@ -43,7 +43,7 @@ function Tags() {
           </Link>
           <div className="col divide">
             {g.tags.map(t => (
-              <Link key={t.id} href={`/g/${t.name}`} className="between" style={{ minHeight: 56, padding: '8px 0' }}>
+              <Link key={t.id} href={`/g/${t.name}?tag`} className="between" style={{ minHeight: 56, padding: '8px 0' }}>
                 <div><span style={{ fontSize: 15 }}>{t.name.includes('-') ? t.name.slice(g.name.length + 1) : t.name}</span>
                   <span className="tiny num" style={{ display: 'block' }}>{count[t.id] || 0} {count[t.id] === 1 ? 'expense' : 'expenses'}</span></div>
                 <div className="row" style={{ gap: 4 }}><span className="num" style={{ fontSize: 14, fontWeight: 600 }}>{inr0(sum[t.id] || 0)}</span><Icon name="right" size={16} style={{ color: 'var(--muted)' }} /></div>
@@ -83,7 +83,7 @@ function NewTag({ tags, onClose, onSaved }) {
           <span className="label">Tag name</span>
           <input autoFocus value={name} onChange={e => { setName(e.target.value); setError('') }} placeholder="e.g. food-office" maxLength={40}
             autoCapitalize="none" autoCorrect="off" spellCheck={false} className={`field${error ? ' bad' : ''}`} style={{ background: 'var(--card)' }} />
-          <span className="tiny">Hint: use group-name like food-office</span>
+          <span className="tiny">Last part is the tag: office-travel-uber goes in office-travel</span>
         </label>
         {clean && <div className="between" style={{ background: 'var(--card)', borderRadius: 12, padding: '12px 16px', boxShadow: 'var(--sh-field)' }}>
           <span className="label">{existing ? 'Joins group' : 'Starts new group'}</span>

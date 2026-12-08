@@ -1,7 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { use, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Suspense, use, useState } from 'react'
 import { Chip, Dot, Header, Icon, Seg, Sheet, colorOf } from '@/components/ui'
 import { api, today, useApi } from '@/components/client'
 import { addMonths, cleanTagName, fmtDay, groupOf, inr, inr0, monthStart, summarize } from '@/lib/money'
@@ -9,9 +10,12 @@ import { DayList } from '@/components/DayList'
 
 const RANGES = ['Week', 'Month', '3M', '6M', '1Y']
 
-// One group ("travel": all travel-* tags) or one tag ("travel-bike"). Group names never contain a dash.
-export default function Detail({ params }) {
+// One group (/g/travel: every travel-* tag) or, with ?tag, one tag (/g/travel-bike?tag).
+export default function Page({ params }) { return <Suspense><Detail params={params} /></Suspense> }
+
+function Detail({ params }) {
   const name = decodeURIComponent(use(params).name)
+  const isTag = useSearchParams().has('tag')
   const day = today()
   const tags = useApi('/api/tags')
   const ex = useApi(`/api/expenses?from=${addMonths(monthStart(day), -11)}`) // covers 1Y (4 quarters) and the 6-month trend
@@ -25,7 +29,6 @@ export default function Detail({ params }) {
   if (tags.error || ex.error) return <div className="page"><Header title={name} back="/tags" /><p role="alert" className="error">{tags.error || ex.error}</p></div>
   if (!tags.data || !ex.data) return <div className="page" aria-busy="true"><Header title={name} back="/tags" /><div className="sk" style={{ height: 100 }} /><div className="sk" style={{ height: 180 }} /></div>
 
-  const isTag = name.includes('-')
   const mine = tags.data.filter(t => (isTag ? t.name === name : groupOf(t.name) === name))
   if (!mine.length) return <div className="page"><Header title={name} back="/tags" /><p className="muted">No tag or group called {name}.</p></div>
   const ids = new Set(mine.map(t => t.id)), color = mine[0].color, c = colorOf(color)
@@ -35,12 +38,12 @@ export default function Detail({ params }) {
   const max = Math.max(1, ...trend.map(b => b.total))
   const inRange = own.filter(e => e.day >= s.from)
   // Only a single tag can be deleted here; a group page ("travel") shows several tags.
-  const single = mine.length === 1 && mine[0].name === name ? mine[0] : null
+  const single = isTag || (mine.length === 1 && mine[0].name === name) ? mine[0] : null
   const moveTo = newName != null && cleanTagName(newName) && groupOf(cleanTagName(newName)) !== groupOf(single?.name || '') ? groupOf(cleanTagName(newName)) : null
   async function rename(e) {
     e.preventDefault()
     setBusy(true); setError('')
-    try { const t = await api(`/api/tags/${single.id}`, { method: 'PUT', body: { name: newName } }); setNewName(null); setBusy(false); tags.reload(); router.replace(`/g/${t.name}`) }
+    try { const t = await api(`/api/tags/${single.id}`, { method: 'PUT', body: { name: newName } }); setNewName(null); setBusy(false); tags.reload(); router.replace(`/g/${t.name}?tag`) }
     catch (x) { setError(x.message); setBusy(false) }
   }
   async function remove() {
@@ -74,7 +77,7 @@ export default function Detail({ params }) {
         <h2 className="h2">Tags in {name}</h2>
         <div className="col" style={{ gap: 8 }}>
           {mine.map(t => ({ ...t, total: s.tags.find(x => x.id === t.id)?.total || 0 })).sort((a, b) => b.total - a.total).map(t => (
-            <Link key={t.id} href={`/g/${t.name}`} className="between" style={{ minHeight: 48 }}>
+            <Link key={t.id} href={`/g/${t.name}?tag`} className="between" style={{ minHeight: 48 }}>
               <Chip name={t.name} color={t.color} />
               <div style={{ textAlign: 'right', flex: 'none' }}><span className="num" style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{inr0(t.total)}</span>
                 <span className="tiny num">{s.total ? Math.round((t.total / s.total) * 100) : 0}%</span></div>
