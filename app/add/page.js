@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Chip, Icon, Seg, Sheet, TagGrid } from '@/components/ui'
+import { Chip, Icon, Sheet, TagGrid } from '@/components/ui'
 import { api, today, useApi } from '@/components/client'
 import { addDays, fmtDay, inr } from '@/lib/money'
 
@@ -85,7 +85,7 @@ function AddExpense() {
   }
 
   return (
-    <div className="page full" style={{ gap: 20 }}>
+    <div className="page full" style={{ gap: 'clamp(8px, 1.8dvh, 20px)' }}>
       <header style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)', alignItems: 'center', gap: 8 }}>
         <button type="button" aria-label="Close" className="round" onClick={() => router.back()}><Icon name="close" /></button>
         <h1 className="h2" style={{ fontSize: 18 }}>{editId ? 'Edit expense' : 'Add expense'}</h1>
@@ -108,8 +108,7 @@ function AddExpense() {
         </div>
       </section>
 
-      <section className="col" style={{ gap: 12 }}>
-        <Seg label="Paid by" options={['Cash', 'Online']} value={mode === 'cash' ? 'Cash' : 'Online'} onChange={o => setMode(o.toLowerCase())} />
+      <section className="col" style={{ gap: 'clamp(8px, 1.5dvh, 12px)' }}>
         <div className="row noscroll" style={{ gap: 8, overflowX: 'auto' }}>
           <button type="button" className="pill" aria-pressed={isToday} onClick={() => setDay(today())}>Today</button>
           <button type="button" className="pill" aria-pressed={isYday} onClick={() => setDay(y)}>Yesterday</button>
@@ -118,14 +117,19 @@ function AddExpense() {
           <input ref={picker} type="date" aria-label="Pick a date" max={today()} value={day} onChange={e => e.target.value && setDay(e.target.value)}
             style={{ position: 'absolute', opacity: 0, width: 1, height: 1, pointerEvents: 'none' }} />
         </div>
-        <label><span className="sr">Note</span>
-          <input type="text" value={note} onChange={e => setNote(e.target.value)} maxLength={120} placeholder="Add a note" className="field" style={{ borderRadius: 16, background: 'var(--card)' }} /></label>
+        <div className="row" style={{ gap: 8 }}>
+          <label style={{ flex: 1, minWidth: 0 }}><span className="sr">Note</span>
+            <input type="text" value={note} onChange={e => setNote(e.target.value)} maxLength={120} placeholder="Add a note" className="field" style={{ borderRadius: 16, background: 'var(--card)' }} /></label>
+          <div role="group" aria-label="Paid by" className="row" style={{ gap: 8 }}>
+            {['cash', 'online'].map(m => <button key={m} type="button" className="pill" aria-pressed={mode === m} onClick={() => setMode(m)}>{m === 'cash' ? 'Cash' : 'Online'}</button>)}
+          </div>
+        </div>
       </section>
 
       <section aria-label="Numeric keypad" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8 }}>
         {KEYS.map(k => (
           <button key={k} type="button" aria-label={k === 'back' ? 'Delete' : k} onClick={() => press(k)} className="big"
-            style={{ minHeight: 52, borderRadius: 16, background: 'var(--card)', boxShadow: 'var(--sh-raised)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 600 }}>
+            style={{ minHeight: 'clamp(40px, 6.5dvh, 52px)', borderRadius: 16, background: 'var(--card)', boxShadow: 'var(--sh-raised)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 600 }}>
             {k === 'back' ? <Icon name="backspace" size={24} /> : k}
           </button>
         ))}
