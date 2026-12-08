@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Chip, Icon, Sheet, TagGrid } from '@/components/ui'
+import { Chip, Icon, Seg, Sheet, TagGrid } from '@/components/ui'
 import { api, today, useApi } from '@/components/client'
 import { addDays, fmtDay, inr } from '@/lib/money'
 
@@ -19,6 +19,7 @@ function AddExpense() {
   const [tagId, setTagId] = useState(null)
   const [day, setDay] = useState(today())
   const [note, setNote] = useState('')
+  const [mode, setMode] = useState('online')
   const [sheet, setSheet] = useState(false)
   const [saved, setSaved] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -28,7 +29,7 @@ function AddExpense() {
 
   useEffect(() => {
     if (!editId) return
-    api(`/api/expenses/${editId}`).then(e => { setAmount(String(e.amount / 100)); setTagId(e.tagId); setDay(e.day); setNote(e.note) }, e => setError(e.message))
+    api(`/api/expenses/${editId}`).then(e => { setAmount(String(e.amount / 100)); setTagId(e.tagId); setDay(e.day); setNote(e.note); setMode(e.mode || 'online') }, e => setError(e.message))
   }, [editId])
   useEffect(() => { if (!editId && !tagId && tags.data?.length) setTagId(tags.data[0].id) }, [tags.data, tagId, editId])
 
@@ -48,7 +49,7 @@ function AddExpense() {
     if (!tagId) return setError('Pick a tag')
     setBusy(true); setError('')
     try {
-      const body = { amount, tagId, day, note }
+      const body = { amount, tagId, day, note, mode }
       const [e] = editId ? [await api(`/api/expenses/${editId}`, { method: 'PUT', body })] : await api('/api/expenses', { method: 'POST', body })
       if (editId) return router.back()
       setSaved(e)
@@ -73,7 +74,7 @@ function AddExpense() {
           <div className="round" style={{ width: 56, height: 56, background: 'var(--ok-bg)', color: 'var(--ok)' }}><Icon name="check" size={28} /></div>
           <div><span className="label" style={{ color: 'var(--ok)' }}>Saved</span>
             <p className="big" style={{ fontSize: 28, lineHeight: '32px', marginTop: 4 }}>{inr(saved.amount)}</p>
-            <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}>{st?.name} · {dayLabel}</p></div>
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}>{st?.name} · {saved.mode} · {dayLabel}</p></div>
           <div className="col" style={{ gap: 8, width: '100%', marginTop: 8 }}>
             <button type="button" className="btn" onClick={() => { setSaved(null); setAmount(''); setNote('') }}>Add another</button>
             <Link href="/" className="btn ghost">Back to Home</Link>
@@ -108,6 +109,7 @@ function AddExpense() {
       </section>
 
       <section className="col" style={{ gap: 12 }}>
+        <Seg label="Paid by" options={['Cash', 'Online']} value={mode === 'cash' ? 'Cash' : 'Online'} onChange={o => setMode(o.toLowerCase())} />
         <div className="row noscroll" style={{ gap: 8, overflowX: 'auto' }}>
           <button type="button" className="pill" aria-pressed={isToday} onClick={() => setDay(today())}>Today</button>
           <button type="button" className="pill" aria-pressed={isYday} onClick={() => setDay(y)}>Yesterday</button>

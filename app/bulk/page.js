@@ -7,7 +7,7 @@ import { api, today, useApi } from '@/components/client'
 import { addDays, fmtDay, inr0, toPaise } from '@/lib/money'
 
 let seq = 0
-const newRow = day => ({ key: ++seq, day, tagId: null, amount: '', note: '' })
+const newRow = day => ({ key: ++seq, day, tagId: null, amount: '', note: '', mode: 'online' })
 
 // Back-fill a past week: each day of the week gets its own rows; save sends them all at once.
 export default function BulkAdd() {
@@ -33,7 +33,7 @@ export default function BulkAdd() {
     if (!filled.length || filled.some(bad)) return setError(filled.length ? 'Fix the highlighted rows first.' : 'Add at least one row.')
     setBusy(true)
     try {
-      await api('/api/expenses', { method: 'POST', body: { items: filled.map(({ day, tagId, amount, note }) => ({ day, tagId, amount, note })) } })
+      await api('/api/expenses', { method: 'POST', body: { items: filled.map(({ day, tagId, amount, note, mode }) => ({ day, tagId, amount, note, mode })) } })
       router.push('/history')
     } catch (x) { setError(x.message); setBusy(false) }
   }
@@ -75,6 +75,8 @@ export default function BulkAdd() {
                           : <button type="button" className="chip tap" onClick={() => setPicking(r.key)} style={msg ? { background: 'var(--error-bg)', color: '#FFDAD6' } : { background: 'var(--raised2)', color: 'var(--text)' }}>
                             <Icon name={msg ? 'alert' : 'tag'} size={16} />Pick a tag</button>}
                         <div className="row" style={{ gap: 4 }}>
+                          <button type="button" className="pill" aria-label={`Paid by ${r.mode}, tap to switch`} style={{ minHeight: 32, padding: '0 10px' }}
+                            onClick={() => patch(r.key, { mode: r.mode === 'cash' ? 'online' : 'cash' })}>{r.mode === 'cash' ? 'Cash' : 'Online'}</button>
                           <input inputMode="decimal" aria-label={`Amount, ${fmtDay(d)}`} placeholder="₹0" value={r.amount} onChange={e => patch(r.key, { amount: e.target.value.replace(/[^0-9.]/g, '') })}
                             className="num field" style={{ width: 96, height: 32, padding: '0 8px', textAlign: 'right', borderRadius: 8, fontSize: 16, fontWeight: 600 }} />
                           <button type="button" aria-label="Remove row" className="round" style={{ width: 36, height: 36, background: 'none', boxShadow: 'none', color: 'var(--muted)' }}

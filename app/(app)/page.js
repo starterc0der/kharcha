@@ -71,6 +71,19 @@ export default function Home() {
       </section>
 
       <section className="card">
+        <h2 className="h2">Cash vs online</h2>
+        <div className="row" style={{ gap: 16 }}>
+          {[['Cash', s.modes.cash, 'var(--ok)'], ['Online', s.modes.online, 'var(--accent)']].map(([k, v, c]) => (
+            <div key={k} style={{ flex: 1 }}><span className="label" style={{ color: c }}>{k}</span>
+              <p className="num" style={{ margin: '4px 0 0', fontSize: 18, fontWeight: 600 }}>{inr0(v)}</p>
+              <span className="tiny num">{s.total ? Math.round((v / s.total) * 100) : 0}% · {inr0(v / s.days)}/day</span></div>
+          ))}
+        </div>
+        <div className="meter" style={{ display: 'flex' }}><div style={{ width: `${s.total ? (s.modes.cash / s.total) * 100 : 0}%`, background: 'var(--ok)' }} /><div style={{ width: `${s.total ? (s.modes.online / s.total) * 100 : 0}%`, background: 'var(--accent)' }} /></div>
+        {s.total > s.modes.cash + s.modes.online && <span className="tiny num">{inr0(s.total - s.modes.cash - s.modes.online)} older spends not marked cash or online</span>}
+      </section>
+
+      <section className="card">
         <div className="between">
           <h2 className="h2">{range === 'Week' || range === 'Month' ? 'Daily spend' : 'Monthly spend'}</h2>
           <span className="label num" style={{ color: 'var(--accent)' }}>{s.bars[pick].full} · {inr0(s.bars[pick].total)}</span>
