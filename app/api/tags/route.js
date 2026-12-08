@@ -1,12 +1,16 @@
-import { Tags } from '@/lib/models'
+import { Expenses, Tags } from '@/lib/models'
 import { route, body, json, HttpError } from '@/lib/api'
 import { COLORS, cleanTagName, groupOf } from '@/lib/money'
 import { tagView } from '@/lib/views'
 
-// The user's tags, most recently used first (the Add screen shows the top ones).
+// The user's tags, most recently used first (the Add screen shows the top ones), with all-time count and total.
 export const GET = route(async (req, { userId }) => {
-  const tags = await Tags.find({ userId }).sort({ lastUsedAt: -1, name: 1 }).lean()
-  return json(tags.map(tagView))
+  const [tags, sums] = await Promise.all([
+    Tags.find({ userId }).sort({ lastUsedAt: -1, name: 1 }).lean(),
+    Expenses.aggregate([{ $match: { userId } }, { $group: { _id: '$tagId', count: { $sum: 1 }, total: { $sum: '$amount' } } }]),
+  ])
+  const by = Object.fromEntries(sums.map(s => [String(s._id), s]))
+  return json(tags.map(t => ({ ...tagView(t), count: by[String(t._id)]?.count || 0, total: by[String(t._id)]?.total || 0 })))
 })
 
 // New tag. The colour is the group's: picking one recolours every tag in that group.

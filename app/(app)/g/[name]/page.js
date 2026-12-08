@@ -1,9 +1,10 @@
 'use client'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { use, useState } from 'react'
-import { Chip, Dot, Header, Icon, Seg, colorOf } from '@/components/ui'
-import { today, useApi } from '@/components/client'
-import { addMonths, fmtDay, groupOf, inr0, monthStart, summarize } from '@/lib/money'
+import { Chip, Dot, Header, Icon, Seg, Sheet, colorOf } from '@/components/ui'
+import { api, today, useApi } from '@/components/client'
+import { addMonths, cleanTagName, fmtDay, groupOf, inr, inr0, monthStart, summarize } from '@/lib/money'
 import { DayList } from '@/components/DayList'
 
 const RANGES = ['Week', 'Month', '3M', '6M', '1Y']
@@ -15,6 +16,11 @@ export default function Detail({ params }) {
   const tags = useApi('/api/tags')
   const ex = useApi(`/api/expenses?from=${addMonths(monthStart(day), -11)}`) // covers 1Y (4 quarters) and the 6-month trend
   const [range, setRange] = useState('Month')
+  const [confirm, setConfirm] = useState(false)
+  const [newName, setNewName] = useState(null) // non-null while the rename sheet is open
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const router = useRouter()
 
   if (tags.error || ex.error) return <div className="page"><Header title={name} back="/tags" /><p role="alert" className="error">{tags.error || ex.error}</p></div>
   if (!tags.data || !ex.data) return <div className="page" aria-busy="true"><Header title={name} back="/tags" /><div className="sk" style={{ height: 100 }} /><div className="sk" style={{ height: 180 }} /></div>
@@ -28,6 +34,19 @@ export default function Detail({ params }) {
   const trend = summarize(own, mine, '6M', day).bars
   const max = Math.max(1, ...trend.map(b => b.total))
   const inRange = own.filter(e => e.day >= s.from)
+  // Only a single tag can be deleted here; a group page ("travel") shows several tags.
+  const single = mine.length === 1 && mine[0].name === name ? mine[0] : null
+  const moveTo = newName != null && cleanTagName(newName) && groupOf(cleanTagName(newName)) !== groupOf(single?.name || '') ? groupOf(cleanTagName(newName)) : null
+  async function rename(e) {
+    e.preventDefault()
+    setBusy(true); setError('')
+    try { const t = await api(`/api/tags/${single.id}`, { method: 'PUT', body: { name: newName } }); setNewName(null); setBusy(false); tags.reload(); router.replace(`/g/${t.name}`) }
+    catch (x) { setError(x.message); setBusy(false) }
+  }
+  async function remove() {
+    setBusy(true); setError('')
+    try { await api(`/api/tags/${single.id}`, { method: 'DELETE' }); router.push('/tags') } catch (x) { setError(x.message); setBusy(false) }
+  }
 
   return (
     <div className="page">
@@ -65,6 +84,30 @@ export default function Detail({ params }) {
       </section>}
       {inRange.length ? <DayList expenses={inRange} tags={tags.data} cards />
         : <p className="muted" style={{ margin: 0, fontSize: 14, textAlign: 'center' }}>Nothing in {name} since {fmtDay(s.from, { day: 'numeric', month: 'short' })}.</p>}
+      {single && <div className="row" style={{ gap: 8, marginTop: 8 }}>
+        <button type="button" className="btn ghost" style={{ flex: 1 }} onClick={() => { setNewName(single.name); setError('') }}>Rename</button>
+        <button type="button" className="btn ghost" style={{ flex: 1, color: 'var(--error)' }} onClick={() => { setConfirm(true); setError('') }}><Icon name="trash" />Delete tag</button>
+      </div>}
+      {newName != null && <Sheet title={`Rename ${single.name}`} onClose={() => setNewName(null)}>
+        <form onSubmit={rename} className="col" style={{ gap: 16 }}>
+          <label className="col" style={{ gap: 8 }}>
+            <span className="label">New name</span>
+            <input autoFocus value={newName} onChange={e => { setNewName(e.target.value); setError('') }} maxLength={40} autoCapitalize="none" autoCorrect="off" spellCheck={false}
+              className={`field${error ? ' bad' : ''}`} style={{ background: 'var(--card)' }} />
+            <span className="tiny">{moveTo ? `Moves to the ${moveTo} group` : 'Stays in this group'}. Its {single.count} {single.count === 1 ? 'expense keeps' : 'expenses keep'} this tag.</span>
+          </label>
+          {error && <p role="alert" className="error" style={{ margin: 0 }}>{error}</p>}
+          <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save name'}</button>
+        </form>
+      </Sheet>}
+      {confirm && <Sheet title={`Delete ${single.name}?`} onClose={() => setConfirm(false)}>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+          {single.count ? `This also deletes its ${single.count} ${single.count === 1 ? 'expense' : 'expenses'} (${inr(single.total)} in total) from your history and dashboard. ` : 'It has no expenses. '}This can&apos;t be undone.
+        </p>
+        {error && <p role="alert" className="error" style={{ margin: 0 }}>{error}</p>}
+        <button type="button" className="btn danger" disabled={busy} onClick={remove}><Icon name="trash" />{busy ? 'Deleting…' : single.count ? `Delete tag and ${single.count} ${single.count === 1 ? 'expense' : 'expenses'}` : 'Delete tag'}</button>
+        <button type="button" className="btn ghost" onClick={() => setConfirm(false)}>Cancel</button>
+      </Sheet>}
     </div>
   )
 }
