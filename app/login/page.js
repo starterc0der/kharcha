@@ -22,7 +22,7 @@ export default function Login() {
     <div className="page full" style={{ minHeight: '100dvh', justifyContent: 'center' }}>
       <form onSubmit={submit} className="card" style={{ borderRadius: 36, padding: 24, gap: 24 }}>
         <header className="col" style={{ alignItems: 'center', textAlign: 'center', gap: 8 }}>
-          <div className="big" style={{ width: 48, height: 48, borderRadius: 16, background: 'var(--raised2)', boxShadow: 'var(--sh-raised)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)', fontSize: 22, fontWeight: 600 }}>₹</div>
+          <img src="/logo.svg" alt="" width={56} height={56} style={{ borderRadius: 14, boxShadow: 'var(--sh-raised)' }} />
           <h1 className="big" style={{ fontSize: 28, lineHeight: '32px', letterSpacing: '-.5px' }}>kharcha</h1>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>Personal daily spend tracker</p>
         </header>

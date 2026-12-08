@@ -17,7 +17,10 @@ export default function Home() {
 
   const header = (
     <header className="head">
-      <div><p className="label">{fmtDay(day)}</p><h1 className="h1">kharcha</h1></div>
+      <div className="row" style={{ gap: 12, minWidth: 0 }}>
+        <img src="/logo.svg" alt="" width={40} height={40} style={{ borderRadius: 10, flex: 'none' }} />
+        <div><p className="label">{fmtDay(day)}</p><h1 className="h1">kharcha</h1></div>
+      </div>
       <button type="button" className="link" onClick={async () => { await fetch('/api/auth/logout', { method: 'POST' }); window.location.href = '/login' }}>Sign out</button>
     </header>
   )
@@ -49,8 +52,8 @@ export default function Home() {
   return (
     <div className="page">
       {header}
-      <section className="card" style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        <div><span className="label">Spent today</span><p className="big" style={{ fontSize: 32, lineHeight: '36px', letterSpacing: '-.75px', marginTop: 4 }}>{inr0(sumOf(day))}</p></div>
+      <section className="card" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', rowGap: 16 }}>
+        <div><span className="label">Spent today</span><p className="big" style={{ fontSize: 'clamp(26px, 8.5vw, 32px)', lineHeight: '36px', letterSpacing: '-.75px', marginTop: 4 }}>{inr0(sumOf(day))}</p></div>
         <div className="row" style={{ gap: 16, textAlign: 'right', alignItems: 'flex-start' }}>
           {[['This week', rangeOf('Week', day).from], ['This month', rangeOf('Month', day).from]].map(([k, from]) => (
             <div key={k}><span className="tiny" style={{ display: 'block' }}>{k}</span><span className="num" style={{ fontSize: 16, fontWeight: 600 }}>{inr0(sumOf(from))}</span></div>
@@ -60,9 +63,9 @@ export default function Home() {
 
       <Seg label="Date range" options={RANGES} value={range} onChange={r => { setRange(r); setSel(null) }} />
 
-      <section className="card" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <section className="card" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         <div><span className="label">Daily average</span>
-          <p className="big" style={{ fontSize: 28, lineHeight: '32px', letterSpacing: '-.5px', marginTop: 4 }}>{inr0(s.avg)}<span className="muted" style={{ fontFamily: 'var(--body)', fontSize: 14, fontWeight: 400, letterSpacing: 0 }}>/day</span></p></div>
+          <p className="big" style={{ fontSize: 'clamp(24px, 7.5vw, 28px)', lineHeight: '32px', letterSpacing: '-.5px', marginTop: 4 }}>{inr0(s.avg)}<span className="muted" style={{ fontFamily: 'var(--body)', fontSize: 14, fontWeight: 400, letterSpacing: 0 }}>/day</span></p></div>
         {s.change != null && <span className="chip num" style={{ minHeight: 32, background: lower ? 'var(--ok-bg)' : '#3A1E12', color: lower ? '#6EE7B7' : '#FDBA8C' }}>
           <Icon name={lower ? 'down' : 'up'} size={14} stroke={2.4} />{Math.abs(Math.round(s.change * 100))}% vs prev</span>}
       </section>
@@ -88,9 +91,9 @@ export default function Home() {
           {s.groups.map(g => (
             <Link key={g.name} href={`/g/${g.name}`} className="col" style={{ gap: 8, padding: '4px 0', minHeight: 44 }}>
               <div className="between">
-                <div className="row" style={{ gap: 8 }}><Dot color={g.color} /><span style={{ fontSize: 14, fontWeight: 600 }}>{g.name}</span>
-                  <span className="tiny num">{Math.round(g.share * 100)}% · {inr0(g.perDay)}/day</span></div>
-                <span className="num" style={{ fontSize: 14, fontWeight: 600 }}>{inr0(g.total)}</span>
+                <div className="row" style={{ gap: '0 8px', flexWrap: 'wrap', minWidth: 0 }}><Dot color={g.color} /><span style={{ fontSize: 14, fontWeight: 600 }}>{g.name}</span>
+                  <span className="tiny num" style={{ whiteSpace: 'nowrap' }}>{Math.round(g.share * 100)}% · {inr0(g.perDay)}/day</span></div>
+                <span className="num" style={{ fontSize: 14, fontWeight: 600, flex: 'none' }}>{inr0(g.total)}</span>
               </div>
               <div className="meter"><div style={{ width: `${g.share * 100}%`, background: colorOf(g.color).dot }} /></div>
             </Link>
@@ -104,7 +107,7 @@ export default function Home() {
           {s.tags.slice(0, 3).map(t => (
             <Link key={t.id} href={`/g/${t.name}`} className="between" style={{ minHeight: 52 }}>
               <Chip name={t.name} color={t.color} />
-              <div style={{ textAlign: 'right' }}><span className="num" style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{inr0(t.total)}</span><span className="tiny num">{inr0(t.perDay)}/day</span></div>
+              <div style={{ textAlign: 'right', flex: 'none' }}><span className="num" style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{inr0(t.total)}</span><span className="tiny num">{inr0(t.perDay)}/day</span></div>
             </Link>
           ))}
         </div>

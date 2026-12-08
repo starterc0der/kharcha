@@ -82,7 +82,7 @@ export default function BulkAdd() {
                         </div>
                       </div>
                       <input type="text" aria-label={`Note, ${fmtDay(d)}`} placeholder="Add a note" value={r.note} maxLength={120} onChange={e => patch(r.key, { note: e.target.value })}
-                        style={{ width: '100%', height: 32, padding: 0, background: 'transparent', color: 'var(--muted)', fontSize: 14 }} />
+                        style={{ width: '100%', height: 32, padding: 0, background: 'transparent', color: 'var(--muted)', fontSize: 16 }} />
                       {msg && <p role="alert" className="error" style={{ margin: 0, fontSize: 11 }}>{msg}</p>}
                     </div>
                   )

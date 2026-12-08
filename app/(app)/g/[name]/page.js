@@ -35,8 +35,8 @@ export default function Detail({ params }) {
         <Link href="/tags" aria-label="Back" className="round"><Icon name="back" /></Link>
         <div className="row" style={{ gap: 8, minWidth: 0 }}><Dot color={color} size={12} /><h1 className="h1" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</h1></div>
       </header>
-      <section className="card" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div><span className="label" style={{ display: 'block' }}>Total spent</span><p className="big" style={{ fontSize: 28, lineHeight: '32px', letterSpacing: '-.5px', marginTop: 4 }}>{inr0(s.total)}</p></div>
+      <section className="card" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div><span className="label" style={{ display: 'block' }}>Total spent</span><p className="big" style={{ fontSize: 'clamp(24px, 7.5vw, 28px)', lineHeight: '32px', letterSpacing: '-.5px', marginTop: 4 }}>{inr0(s.total)}</p></div>
         <div style={{ textAlign: 'right' }}><span className="label" style={{ display: 'block' }}>Average</span><span className="num" style={{ fontSize: 18, fontWeight: 600, color: c.fg }}>{inr0(s.avg)}/day</span></div>
       </section>
       <Seg label="Date range" options={RANGES} value={range} onChange={setRange} />
@@ -57,7 +57,7 @@ export default function Detail({ params }) {
           {mine.map(t => ({ ...t, total: s.tags.find(x => x.id === t.id)?.total || 0 })).sort((a, b) => b.total - a.total).map(t => (
             <Link key={t.id} href={`/g/${t.name}`} className="between" style={{ minHeight: 48 }}>
               <Chip name={t.name} color={t.color} />
-              <div style={{ textAlign: 'right' }}><span className="num" style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{inr0(t.total)}</span>
+              <div style={{ textAlign: 'right', flex: 'none' }}><span className="num" style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{inr0(t.total)}</span>
                 <span className="tiny num">{s.total ? Math.round((t.total / s.total) * 100) : 0}%</span></div>
             </Link>
           ))}
